@@ -1,0 +1,94 @@
+/* Sign in, register and password recovery: one quiet column under the landing page's top bar. */
+.auth-page {
+  display: flex;
+  flex-direction: column;
+}
+
+.auth-main {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  padding: 2rem 18px 5rem;
+}
+
+.auth-column {
+  width: 100%;
+  max-width: 25rem;
+}
+
+.auth-column h1 {
+  font-size: clamp(2rem, 7vw, 2.75rem);
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  margin: 0 0 0.6rem;
+  text-wrap: balance;
+}
+
+.auth-intro {
+  margin: 0 0 1.6rem;
+  font-size: 0.98rem;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+
+.auth-column .auth-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  width: 100%;
+  border: 1px solid var(--line);
+  background: var(--module-bg);
+  margin-bottom: 1.3rem;
+}
+
+.auth-tabs .mode-btn {
+  justify-content: center;
+  min-height: 40px;
+}
+
+.auth-column .form-stack {
+  margin-top: 0;
+  gap: 1rem;
+}
+
+.auth-column .input-field {
+  min-height: 46px;
+  background-color: var(--module-bg);
+  font-size: 1rem; /* smaller text makes phones zoom in when the field is tapped */
+}
+
+.auth-password {
+  position: relative;
+}
+
+.auth-password .input-field {
+  padding-right: 3rem;
+}
+
+.auth-eye {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 2.9rem;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.auth-eye:hover {
+  color: var(--text-primary);
+}
+
+.auth-column .btn.lp-big {
+  width: 100%;
+  margin-top: 0.3rem;
+}
+
+.auth-link {
+  display: block;
+  margin: 1.1rem auto 0;
+}

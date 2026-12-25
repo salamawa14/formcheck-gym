@@ -1,0 +1,39 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Environment & Secrets
+.env
+.env.local
+*.pem
+*.key
+
+# Runtime Data & SQLite DB
+backend/storage/
+*.db
+*.sqlite3
+
+# ONNX model cache
+.cache/
+models_cache/
+
+# Node / Frontend
+node_modules/
+frontend/dist/
+frontend/.vite/
+
+# OS & IDE
+.DS_Store
+.idea/
+.vscode/
+*.log
+
+# Licensed media: do not publish (see README-GYM.md)
+frontend/public/library/images/
+frontend/public/library/videos/

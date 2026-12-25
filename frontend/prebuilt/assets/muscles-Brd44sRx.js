@@ -1,0 +1,1 @@
+const s={squat:["quads","glutes"],pushup:["chest","triceps","delts"],deadlift:["glutes","hamstrings","lowerBack"],lunge:["quads","glutes"],bicep_curl:["biceps"],shoulder_press:["delts","triceps"]},e={quads:"Quads",glutes:"Glutes",chest:"Chest",triceps:"Triceps",delts:"Shoulders",hamstrings:"Hamstrings",lowerBack:"Lower back",biceps:"Biceps"};export{e as M,s as W};

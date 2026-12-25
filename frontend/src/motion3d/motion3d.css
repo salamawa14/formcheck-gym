@@ -1,0 +1,181 @@
+/* Movement through the site.
+
+   Between pages the room turns: the page you leave swings away like the face of a cube and
+   the next one swings in (transition.js). Inside a page, panels lie on the floor and stand up
+   as you scroll to them, and fold away as they leave at the top. All of it is off for people
+   who ask their system for less motion. */
+
+/* ------------------------------------------------------------------ the underline in the tabs */
+.nav-tab { position: relative; }
+.nav-tab.active { border-bottom-color: transparent; }
+.nav-line {
+  position: absolute;
+  left: 0.55rem;
+  right: 0.55rem;
+  bottom: -2px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--brand-primary);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* ---------------------------------------------------------------- page to page */
+  html[data-nav] .topbar,
+  html[data-nav] .lp-top { view-transition-name: topbar; }
+  html[data-nav] .nav-line { view-transition-name: nav-line; }
+  html[data-athlete] .m3d-view { view-transition-name: athlete; }
+  html[data-media] .lib-detail .lib-demo,
+  html[data-media] .lib-detail .m3d-view { view-transition-name: media; }
+
+  /* The space around the turning page: a floor running to a vanishing point */
+  ::view-transition {
+    background:
+      radial-gradient(ellipse 60% 34% at 50% 100%, color-mix(in srgb, var(--cyan) 22%, transparent), transparent 70%),
+      linear-gradient(var(--chassis-bg) 52%, transparent 80%),
+      repeating-conic-gradient(from -0.3deg at 50% 50%, color-mix(in srgb, var(--cyan) 34%, transparent) 0deg 0.6deg, transparent 0.6deg 7.5deg),
+      var(--chassis-bg);
+  }
+
+  ::view-transition-group(*) {
+    animation-duration: 700ms;
+    animation-timing-function: cubic-bezier(0.62, 0.03, 0.22, 1);
+  }
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 700ms;
+    animation-timing-function: cubic-bezier(0.62, 0.03, 0.22, 1);
+    animation-fill-mode: both;
+    mix-blend-mode: normal;
+    backface-visibility: hidden;
+  }
+  ::view-transition-old(topbar),
+  ::view-transition-new(topbar),
+  ::view-transition-old(nav-line),
+  ::view-transition-new(nav-line) { animation-duration: 420ms; }
+
+  /* Tabs to the right: the room turns left. Tabs to the left: it turns right. */
+  html[data-nav='next']::view-transition-old(root) { animation-name: cube-out-left; }
+  html[data-nav='next']::view-transition-new(root) { animation-name: cube-in-right; }
+  html[data-nav='prev']::view-transition-old(root) { animation-name: cube-out-right; }
+  html[data-nav='prev']::view-transition-new(root) { animation-name: cube-in-left; }
+
+  /* Opening an exercise goes into the room; going back comes out of it */
+  html[data-nav='deeper']::view-transition-old(root) { animation-name: fall-back; }
+  html[data-nav='deeper']::view-transition-new(root) { animation-name: come-forward; }
+  html[data-nav='back']::view-transition-old(root) { animation-name: pass-by; }
+  html[data-nav='back']::view-transition-new(root) { animation-name: rise-from-depth; }
+  /* The page on its way down stays in front */
+  html[data-nav='back']::view-transition-old(root) { z-index: 1; }
+
+  /* Between the front page and the sign-in form the page turns over like a card */
+  html[data-nav='flip']::view-transition-old(root) { animation-name: turn-away; animation-duration: 900ms; animation-timing-function: linear; }
+  html[data-nav='flip']::view-transition-new(root) { animation-name: turn-in; animation-duration: 900ms; animation-timing-function: linear; }
+
+  /* Signing in flies into the gym, signing out flies back out */
+  html[data-nav='enter']::view-transition-old(root) { animation-name: fly-through; animation-duration: 1000ms; }
+  html[data-nav='enter']::view-transition-new(root) { animation-name: land; animation-duration: 1000ms; }
+  html[data-nav='leave']::view-transition-old(root) { animation-name: fall-back; }
+  html[data-nav='leave']::view-transition-new(root) { animation-name: pass-in; }
+
+  /* The figure and the exercise picture keep their shape while they travel */
+  ::view-transition-image-pair(athlete),
+  ::view-transition-image-pair(media) { overflow: hidden; border-radius: 12px; }
+  ::view-transition-old(athlete),
+  ::view-transition-new(athlete),
+  ::view-transition-old(media),
+  ::view-transition-new(media) { height: 100%; object-fit: cover; }
+
+  /* ---------------------------------------------------------------- along a page */
+  @supports (animation-timeline: view()) {
+    .main-container :is(.surface-card, .faceplate, .settings-card, .slot-card, .lib-card, .lib-day, .progress-panel, .kpi-tile, .exercise-grid > .exercise-card, .lab-lifts),
+    .lp-steps li {
+      animation: stand-up linear both, fold-away linear forwards;
+      animation-timeline: view(block 60px 0px), view(block 60px 0px);
+      animation-range: entry 0% entry 85%, exit 10% exit 100%;
+    }
+    /* Panels inside a panel move with it */
+    .main-container .surface-card :is(.surface-card, .kpi-tile, .exercise-card),
+    .main-container .settings-card .surface-card { animation: none; }
+
+    /* Cards in a row stand up one after another */
+    .main-container :is(.lib-card, .kpi-tile, .exercise-grid > .exercise-card, .lib-day):nth-child(3n + 2) { animation-range: entry 14% entry 100%, exit 10% exit 100%; }
+    .main-container :is(.lib-card, .kpi-tile, .exercise-grid > .exercise-card, .lib-day):nth-child(3n) { animation-range: entry 28% entry 115%, exit 10% exit 100%; }
+
+    /* The page title tips back into the distance as it leaves */
+    .main-container :is(.page-head, .section-header) {
+      animation: fold-away linear forwards;
+      animation-timeline: view(block 60px 0px);
+      animation-range: exit 0% exit 100%;
+    }
+  }
+}
+
+/* A panel standing up from the floor, hinged on its lower edge */
+@keyframes stand-up {
+  from { transform-origin: 50% 100%; transform: perspective(1100px) translateY(46px) translateZ(-90px) rotateX(52deg); opacity: 0; }
+  40% { opacity: 1; }
+  to { transform-origin: 50% 100%; transform: perspective(1100px) rotateX(0deg); opacity: 1; }
+}
+@keyframes fold-away {
+  from { transform-origin: 50% 0%; transform: perspective(1100px) rotateX(0deg); opacity: 1; }
+  to { transform-origin: 50% 0%; transform: perspective(1100px) translateZ(-160px) rotateX(-46deg); opacity: 0.15; }
+}
+
+/* The faces of a cube as wide as the window, seen from a little further off while it turns */
+@keyframes cube-out-left {
+  0% { transform: perspective(2400px) translateZ(-50vw) rotateY(0deg) translateZ(50vw); filter: brightness(1); }
+  50% { transform: perspective(2400px) translateZ(calc(-50vw - 420px)) rotateY(-45deg) translateZ(50vw); }
+  100% { transform: perspective(2400px) translateZ(-50vw) rotateY(-90deg) translateZ(50vw); filter: brightness(0.25); }
+}
+@keyframes cube-in-right {
+  0% { transform: perspective(2400px) translateZ(-50vw) rotateY(90deg) translateZ(50vw); filter: brightness(0.25); }
+  50% { transform: perspective(2400px) translateZ(calc(-50vw - 420px)) rotateY(45deg) translateZ(50vw); }
+  100% { transform: perspective(2400px) translateZ(-50vw) rotateY(0deg) translateZ(50vw); filter: brightness(1); }
+}
+@keyframes cube-out-right {
+  0% { transform: perspective(2400px) translateZ(-50vw) rotateY(0deg) translateZ(50vw); filter: brightness(1); }
+  50% { transform: perspective(2400px) translateZ(calc(-50vw - 420px)) rotateY(45deg) translateZ(50vw); }
+  100% { transform: perspective(2400px) translateZ(-50vw) rotateY(90deg) translateZ(50vw); filter: brightness(0.25); }
+}
+@keyframes cube-in-left {
+  0% { transform: perspective(2400px) translateZ(-50vw) rotateY(-90deg) translateZ(50vw); filter: brightness(0.25); }
+  50% { transform: perspective(2400px) translateZ(calc(-50vw - 420px)) rotateY(-45deg) translateZ(50vw); }
+  100% { transform: perspective(2400px) translateZ(-50vw) rotateY(0deg) translateZ(50vw); filter: brightness(1); }
+}
+
+/* One page sinks into the floor while the other swings up over it; going back runs it backwards */
+@keyframes fall-back {
+  to { transform: perspective(1400px) translateZ(-900px) rotateX(30deg); opacity: 0; filter: brightness(0.25); }
+}
+@keyframes come-forward {
+  from { transform: perspective(1400px) translateY(62vh) translateZ(-160px) rotateX(-58deg); opacity: 0; }
+  30% { opacity: 1; }
+}
+@keyframes pass-by {
+  70% { opacity: 1; }
+  to { transform: perspective(1400px) translateY(62vh) translateZ(-160px) rotateX(-58deg); opacity: 0; }
+}
+@keyframes rise-from-depth {
+  from { transform: perspective(1400px) translateZ(-900px) rotateX(30deg); opacity: 0; filter: brightness(0.25); }
+}
+@keyframes pass-in {
+  from { transform: perspective(1600px) translateZ(520px); opacity: 0; }
+}
+
+@keyframes turn-away {
+  0% { transform: perspective(2200px) rotateY(0deg); opacity: 1; }
+  50% { transform: perspective(2200px) translateZ(-520px) rotateY(-90deg); opacity: 1; filter: brightness(0.35); }
+  50.1%, 100% { transform: perspective(2200px) translateZ(-520px) rotateY(-90deg); opacity: 0; }
+}
+@keyframes turn-in {
+  0%, 49.9% { transform: perspective(2200px) translateZ(-520px) rotateY(90deg); opacity: 0; }
+  50% { transform: perspective(2200px) translateZ(-520px) rotateY(90deg); opacity: 1; filter: brightness(0.35); }
+  100% { transform: perspective(2200px) rotateY(0deg); opacity: 1; }
+}
+
+@keyframes fly-through {
+  to { transform: perspective(1200px) translateZ(900px); opacity: 0; filter: blur(8px); }
+}
+@keyframes land {
+  from { transform: perspective(1200px) translateZ(-1600px) rotateX(38deg); opacity: 0; }
+}

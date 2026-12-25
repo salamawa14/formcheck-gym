@@ -1,0 +1,74 @@
+/* The 3D movement viewer: a lit room with the angles written beside their joints. */
+.m3d { display: flex; flex-direction: column; min-width: 0; }
+
+.m3d-view {
+  position: relative;
+  height: clamp(360px, 62vh, 620px);
+  overflow: hidden;
+  direction: ltr;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background:
+    radial-gradient(ellipse 55% 40% at 50% 80%, color-mix(in srgb, var(--cyan) 14%, transparent), transparent 72%),
+    var(--chassis-bg);
+}
+.m3d.compact .m3d-view { height: 380px; }
+.m3d-view .stage-canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; cursor: grab; touch-action: pan-y; }
+.m3d-view .stage-canvas:active { cursor: grabbing; }
+.m3d-view .stage-canvas:focus-visible { outline: 2px solid var(--brand-primary); outline-offset: -3px; }
+
+.m3d-loading { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; color: var(--text-muted); font-size: 0.85rem; }
+
+.m3d-tags { position: absolute; top: 10px; left: 10px; right: 10px; display: flex; justify-content: space-between; gap: 8px; pointer-events: none; }
+
+.m3d-leaders { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.m3d-leaders line { stroke: var(--cyan); stroke-width: 1; stroke-opacity: 0.65; opacity: 0; }
+
+.m3d-label {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 3px 9px 4px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--module-bg) 80%, transparent);
+  font-size: 0.72rem;
+  line-height: 1.2;
+  color: var(--text-muted);
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+}
+.m3d-label { min-width: 76px; }
+.m3d-label strong { font-family: var(--font-display); font-size: 1.15rem; font-weight: 600; color: var(--text-primary); font-variant-numeric: tabular-nums; }
+
+.m3d-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; direction: ltr; }
+.m3d-play { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+/* Where to look from */
+.m3d-views { display: flex; gap: 2px; margin-left: auto; padding: 2px; border: 1px solid var(--line); border-radius: 8px; background: var(--module-bg); }
+.m3d-views button {
+  height: 28px;
+  padding: 0 11px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 0.76rem;
+  cursor: pointer;
+}
+.m3d-views button:hover { color: var(--text-primary); }
+.m3d-views button[aria-pressed='true'] { background: var(--raised); color: var(--text-primary); box-shadow: inset 0 0 0 1px var(--brand-primary); }
+
+.m3d-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 12px; margin-top: 0.5rem; }
+.m3d-foot p { margin: 0; }
+.m3d-hint { font-size: 0.75rem; color: var(--text-muted); }
+.m3d-hint .with-touch { display: none; }
+@media (pointer: coarse) {
+  .m3d-hint .with-mouse { display: none; }
+  .m3d-hint .with-touch { display: inline; }
+}

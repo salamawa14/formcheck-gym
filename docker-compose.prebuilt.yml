@@ -1,0 +1,5 @@
+# Used by start-ready.sh: take the website that is already built instead of building it.
+services:
+  frontend:
+    build:
+      dockerfile: Dockerfile.prebuilt
